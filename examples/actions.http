@@ -143,3 +143,63 @@ Content-Type: application/json
   "max_deposit": 50,
   "quantity": 1
 }
+
+###
+
+# 8. Plan the three-counter settlement: bounds, witnesses and per-budget tiers.
+POST {{base}}/v1/actions/plan-intake-settlement
+Content-Type: application/json
+
+{
+  "counters": [
+    {"key": "general-estimate", "quotes": 4, "signed": 0},
+    {"key": "spring-specialist", "quotes": 4, "signed": 0},
+    {"key": "brass-polisher", "quotes": 4, "signed": 0}
+  ],
+  "notes": [
+    {"id": "note-1", "counters": ["general-estimate", "spring-specialist", "brass-polisher"], "received": 4}
+  ],
+  "limits": {"max_restamps": 1, "max_change": 2}
+}
+
+###
+
+# 9. Sign it, then stamp one counter and read the slip back.
+POST {{base}}/v1/actions/sign-intake-settlement
+Content-Type: application/json
+
+{
+  "slip": "settlement-1",
+  "batch": "batch-opening",
+  "at": 140,
+  "counters": [
+    {"key": "general-estimate", "quotes": 4, "signed": 0},
+    {"key": "spring-specialist", "quotes": 4, "signed": 0},
+    {"key": "brass-polisher", "quotes": 4, "signed": 0}
+  ],
+  "notes": [
+    {"id": "note-1", "counters": ["general-estimate", "spring-specialist", "brass-polisher"], "received": 4}
+  ],
+  "limits": {"max_restamps": 1, "max_change": 2}
+}
+
+###
+
+POST {{base}}/v1/actions/stamp-intake-settlement
+Content-Type: application/json
+
+{
+  "slip": "settlement-1",
+  "counter": "general-estimate",
+  "received": 2,
+  "at": 141
+}
+
+###
+
+POST {{base}}/v1/actions/read-intake-settlement
+Content-Type: application/json
+
+{
+  "slip": "settlement-1"
+}

@@ -46,6 +46,7 @@ service/             业务服务包
     editions.py        Prepare an immutable candidate edition and compare-and-swap its active head.
     events.py          Attribute feedback and report bounded samples by publication epoch.
     live_sources.py    Keep an ordered live feed with quarantined payloads and source binding epochs.
+    settlement.py      Reconcile counted quotes with signed counts and overlapping delivery notes.
     strategy.py        Decision inputs, operator previews, and the service-specific policy.
     workflow.py        Wire the operator's actions to publication, input, and exposure transactions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试

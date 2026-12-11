@@ -132,13 +132,72 @@ def invariant(item, frame, request):
     return []
 
 
+SCALE = 100_000  # percentages are shown with three decimals, i.e. steps of 1e-5 as a fraction.
+
+
+def ratio_floor(numerator, denominator):
+    """Largest fraction on the 1e-5 grid that does not exceed the exact ratio."""
+    if denominator <= 0:
+        return 0.0
+    return (numerator * SCALE // denominator) / SCALE
+
+
+def ratio_ceiling(numerator, denominator):
+    """Smallest fraction on the 1e-5 grid that is not below the exact ratio."""
+    if denominator <= 0:
+        return 0.0
+    return (-(-numerator * SCALE // denominator)) / SCALE
+
+
+def percent_of(fraction):
+    """Show a grid fraction as a percentage rounded to three decimals."""
+    return round(fraction * 100, 3)
+
+
+def ratio_range(received, total, pending=0, low=None, high=None):
+    """Outward-rounded three-decimal percentage bounds covering every intake ratio.
+
+    The lower end counts no pending quote arriving, the upper end counts every
+    pending quote arriving.  Flooring the lower end and ceiling the upper end
+    keeps the true ratio inside the range while leaving the tightest pair of
+    three-decimal percentages: moving either end one step inward would exclude
+    that end's possible ratio.  Scaling both counts by the same factor leaves
+    both ends unchanged.  ``low``/``high`` may supply the counted endpoints
+    directly when the caller already knows them.
+    """
+    lowest = ratio_floor(received if low is None else low, total)
+    highest = ratio_ceiling(received + pending if high is None else high, total)
+    return {'minimum_cvr': lowest, 'maximum_cvr': highest,
+            'minimum_percent': percent_of(lowest), 'maximum_percent': percent_of(highest),
+            'minimum_exact': _fraction_text(received if low is None else low, total),
+            'maximum_exact': _fraction_text(received + pending if high is None else high, total)}
+
+
+def _fraction_text(numerator, denominator):
+    if denominator <= 0:
+        return '0/1'
+    common = _gcd(numerator, denominator)
+    return f'{numerator // common}/{denominator // common}'
+
+
+def _gcd(left, right):
+    while right:
+        left, right = right, left % right
+    return left
+
+
 def maturity(counters):
     """Give conservative bounds if tomorrow's awaiting repairs all miss or all arrive."""
     pending = counters['awaiting']
     total = counters['sent']
+    bounds = ratio_range(counters['received'], total, pending)
     return {'settled': total - pending,
-            'minimum_cvr': round(counters['received'] / max(total, 1), 5),
-            'maximum_cvr': round((counters['received'] + pending) / max(total, 1), 5)}
+            'minimum_cvr': bounds['minimum_cvr'],
+            'maximum_cvr': bounds['maximum_cvr'],
+            'minimum_percent': bounds['minimum_percent'],
+            'maximum_percent': bounds['maximum_percent'],
+            'minimum_exact': bounds['minimum_exact'],
+            'maximum_exact': bounds['maximum_exact']}
 
 
 def select(active, ask, sources, history, bucket):

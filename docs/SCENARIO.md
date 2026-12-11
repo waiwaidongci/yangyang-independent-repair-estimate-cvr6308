@@ -21,3 +21,11 @@
 | 15 | `rank-watch-intake-offers` | `selected` |
 | 16 | `import-estimate-cohorts` | HTTP 409 |
 | 17 | `sample-outcomes` | 业务成功 |
+
+## 交账演示
+
+用 `plan-intake-settlement` 对三柜各四张、原签零只、工坊点清共四只的一批试算：
+`tiers[1].max_change` 为 4，`tiers[2].max_change` 为 2。带
+`limits:{max_restamps:1,max_change:2}` 调 `sign-intake-settlement` 得
+`settlement:"service_decision"`、`restamps:2`、`max_change:2`、`percent:33.333`；
+`read-intake-settlement` 回读同一范围，盖过章后再读 `stamped` 与 `live`。
